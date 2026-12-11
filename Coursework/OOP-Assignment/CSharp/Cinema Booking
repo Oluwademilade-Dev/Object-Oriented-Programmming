@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+
+namespace CinemaBooking
+{
+    // Represents an individual seat
+    class Seat
+    {
+        public int Row { get; set; }
+        public int Number { get; set; }
+        public bool IsAvailable { get; private set; }
+
+        public Seat(int row, int number)
+        {
+            Row = row;
+            Number = number;
+            IsAvailable = true;
+        }
+
+        public bool Book()
+        {
+            if (!IsAvailable)
+            {
+                return false;
+            }
+
+            IsAvailable = false;
+            return true;
+        }
+    }
+
+    // Represents a cinema show
+    class Show
+    {
+        public string Title { get; set; }
+        private List<Seat> seats = new List<Seat>();
+
+        public Show(string title, int rows, int seatsPerRow)
+        {
+            Title = title;
+
+            for (int row = 1; row <= rows; row++)
+            {
+                for (int number = 1; number <= seatsPerRow; number++)
+                {
+                    seats.Add(new Seat(row, number));
+                }
+            }
+        }
+
+        public void DisplayAvailableSeats()
+        {
+            Console.WriteLine("\nAvailable Seats:");
+
+            foreach (Seat seat in seats)
+            {
+                if (seat.IsAvailable)
+                {
+                    Console.WriteLine(
+                        $"Row {seat.Row}, Seat {seat.Number}");
+                }
+            }
+        }
+
+        public Seat? BookSeat(int row, int number)
+        {
+            foreach (Seat seat in seats)
+            {
+                if (seat.Row == row && seat.Number == number)
+                {
+                    if (seat.Book())
+                    {
+                        return seat;
+                    }
+
+                    return null;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    // Represents a customer
+    class Customer
+    {
+        public string Name { get; set; }
+
+        public Customer(string name)
+        {
+            Name = name;
+        }
+    }
+
+    // Represents a cinema ticket
+    class Ticket
+    {
+        private static int nextTicketId = 1;
+
+        public int TicketId { get; set; }
+        public Customer Customer { get; set; }
+        public Show Show { get; set; }
+        public Seat Seat { get; set; }
+
+        public Ticket(Customer customer, Show show, Seat seat)
+        {
+            TicketId = nextTicketId++;
+            Customer = customer;
+            Show = show;
+            Seat = seat;
+        }
+
+        public void PrintTicket()
+        {
+            Console.WriteLine("\n========== CINEMA TICKET ==========");
+            Console.WriteLine($"Ticket ID: {TicketId}");
+            Console.WriteLine($"Customer: {Customer.Name}");
+            Console.WriteLine($"Movie: {Show.Title}");
+            Console.WriteLine($"Row: {Seat.Row}");
+            Console.WriteLine($"Seat: {Seat.Number}");
+            Console.WriteLine("Status: CONFIRMED");
+            Console.WriteLine("===================================");
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // Create a show with 3 rows and 5 seats per row
+            Show show = new Show("The Avengers", 3, 5);
+
+            Console.WriteLine("===== CINEMA TICKET BOOKING =====");
+            Console.WriteLine($"Movie: {show.Title}");
+
+            // Get customer information
+            Console.Write("\nEnter your name: ");
+            string name = Console.ReadLine() ?? "";
+
+            Customer customer = new Customer(name);
+
+            // Display available seats
+            show.DisplayAvailableSeats();
+
+            // Ask customer to select a seat
+            Console.Write("\nEnter row number: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int row))
+            {
+                Console.WriteLine("Invalid row number.");
+                return;
+            }
+
+            Console.Write("Enter seat number: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int number))
+            {
+                Console.WriteLine("Invalid seat number.");
+                return;
+            }
+
+            // Book the selected seat
+            Seat? bookedSeat = show.BookSeat(row, number);
+
+            if (bookedSeat == null)
+            {
+                Console.WriteLine(
+                    "\nBooking failed. Seat is unavailable or does not exist.");
+                return;
+            }
+
+            // Create and print the ticket
+            Ticket ticket = new Ticket(customer, show, bookedSeat);
+
+            Console.WriteLine("\nBooking successful!");
+
+            ticket.PrintTicket();
+
+            // Display remaining available seats
+            show.DisplayAvailableSeats();
+        }
+    }
+}
