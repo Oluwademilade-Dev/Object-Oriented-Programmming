@@ -1,0 +1,184 @@
+
+# CINEMA / THEATER TICKET BOOKING SYSTEM
+# Object-Oriented Programming
+
+
+# CLASS 1: SEAT
+
+class Seat:
+
+    def __init__(self, row, number):
+        self.row = row
+        self.number = number
+        self.seat_id = row + str(number)
+        self.is_available = True
+
+    def reserve_seat(self):
+        if self.is_available:
+            self.is_available = False
+            return True
+        else:
+            return False
+
+
+# CLASS 2: SHOW
+
+class Show:
+
+    def __init__(self, title, date, time, rows, seats_per_row):
+        self.title = title
+        self.date = date
+        self.time = time
+        self.rows = rows
+        self.seats_per_row = seats_per_row
+        self.seats = []
+
+        # Create seats using nested loops
+        for i in range(rows):
+            row_label = chr(65 + i)
+
+            for j in range(1, seats_per_row + 1):
+                seat = Seat(row_label, j)
+                self.seats.append(seat)
+
+    def display_seats(self):
+        print("\n--- SEAT AVAILABILITY ---")
+        print("O = Available | X = Booked\n")
+
+        for i in range(self.rows):
+            row_label = chr(65 + i)
+            print(row_label + ": ", end="")
+
+            for seat in self.seats:
+                if seat.row == row_label:
+                    if seat.is_available:
+                        status = "O"
+                    else:
+                        status = "X"
+
+                    print(seat.seat_id + "[" + status + "]", end=" ")
+
+            print()
+
+    def find_seat(self, seat_id):
+        for seat in self.seats:
+            if seat.seat_id == seat_id:
+                return seat
+
+        return None
+
+
+# CLASS 3: TICKET
+
+class Ticket:
+
+    ticket_count = 1
+
+    def __init__(self, customer, show, seat):
+        self.ticket_id = "T" + str(Ticket.ticket_count)
+        Ticket.ticket_count += 1
+
+        self.customer = customer
+        self.show = show
+        self.seat = seat
+
+    def print_ticket(self):
+        print("\n========== CINEMA TICKET ==========")
+        print("Ticket ID:", self.ticket_id)
+        print("Customer:", self.customer.name)
+        print("Movie:", self.show.title)
+        print("Date:", self.show.date)
+        print("Time:", self.show.time)
+        print("Seat:", self.seat.seat_id)
+        print("===================================")
+
+
+# CLASS 4: CUSTOMER
+
+class Customer:
+
+    def __init__(self, name):
+        self.name = name
+        self.tickets = []
+
+    def book_ticket(self, show, seat_id):
+
+        seat = show.find_seat(seat_id)
+
+        if seat is None:
+            print("Invalid seat selection.")
+            return
+
+        if seat.reserve_seat():
+            ticket = Ticket(self, show, seat)
+            self.tickets.append(ticket)
+
+            print("\nBooking successful!")
+            ticket.print_ticket()
+
+        else:
+            print("\nSorry, this seat is already booked.")
+
+    def view_tickets(self):
+
+        if len(self.tickets) == 0:
+            print("\nYou have no bookings.")
+        else:
+            print("\n--- YOUR TICKETS ---")
+
+            for ticket in self.tickets:
+                ticket.print_ticket()
+
+
+# MAIN PROGRAM
+
+show = Show(
+    "The Avengers",
+    "15 December 2026",
+    "18:00",
+    4,
+    5
+)
+
+print("===================================")
+print("     CINEMA TICKET BOOKING SYSTEM")
+print("===================================")
+
+customer_name = input("Enter your name: ")
+customer = Customer(customer_name)
+
+while True:
+
+    print("\n========== MAIN MENU ==========")
+    print("1. View available seats")
+    print("2. Book a ticket")
+    print("3. View my tickets")
+    print("4. Exit")
+    print("===============================")
+
+    choice = input("Select an option: ")
+
+    if choice == "1":
+
+        show.display_seats()
+
+    elif choice == "2":
+
+        show.display_seats()
+
+        seat_id = input("\nEnter your preferred seat (e.g. A1): ").upper()
+
+        customer.book_ticket(show, seat_id)
+
+    elif choice == "3":
+
+        customer.view_tickets()
+
+    elif choice == "4":
+
+        print("\nThank you for using our cinema booking system.")
+        break
+
+    else:
+
+        print("\nInvalid selection. Please try again.")
